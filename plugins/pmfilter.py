@@ -254,11 +254,11 @@ async def next_page(bot, query):
         btn.insert(0,
                    [
                        InlineKeyboardButton(
-                           f"🎬 {await _ui_label(query.from_user.id, 'quality')}", callback_data=f"qualities#{key}"),
+                           f"🎬 {await _ui_label(message.from_user.id, 'quality')}", callback_data=f"qualities#{key}"),
                        InlineKeyboardButton(
-                           f"🌐 {await _ui_label(query.from_user.id, 'audio')}", callback_data=f"languages#{key}"),
+                           f"🌐 {await _ui_label(message.from_user.id, 'audio')}", callback_data=f"languages#{key}"),
                        InlineKeyboardButton(
-                           f"📺 {await _ui_label(query.from_user.id, 'season')}",  callback_data=f"seasons#{key}")
+                           f"📺 {await _ui_label(message.from_user.id, 'season')}",  callback_data=f"seasons#{key}")
                    ]
                    )
         btn.insert(0,
@@ -274,11 +274,11 @@ async def next_page(bot, query):
         btn.insert(0,
                    [
                        InlineKeyboardButton(
-                           f"🎬 {await _ui_label(query.from_user.id, 'quality')}", callback_data=f"qualities#{key}"),
+                           f"🎬 {await _ui_label(message.from_user.id, 'quality')}", callback_data=f"qualities#{key}"),
                        InlineKeyboardButton(
-                           f"🌐 {await _ui_label(query.from_user.id, 'audio')}", callback_data=f"languages#{key}"),
+                           f"🌐 {await _ui_label(message.from_user.id, 'audio')}", callback_data=f"languages#{key}"),
                        InlineKeyboardButton(
-                           f"📺 {await _ui_label(query.from_user.id, 'season')}",  callback_data=f"seasons#{key}")
+                           f"📺 {await _ui_label(message.from_user.id, 'season')}",  callback_data=f"seasons#{key}")
                    ]
                    )
         btn.insert(0, [
@@ -529,11 +529,11 @@ async def filter_qualities_cb_handler(client: Client, query: CallbackQuery):
         btn.insert(0,
                    [
                        InlineKeyboardButton(
-                           f"🎬 {await _ui_label(query.from_user.id, 'quality')}", callback_data=f"qualities#{key}"),
+                           f"🎬 {await _ui_label(message.from_user.id, 'quality')}", callback_data=f"qualities#{key}"),
                        InlineKeyboardButton(
-                           f"🌐 {await _ui_label(query.from_user.id, 'audio')}", callback_data=f"languages#{key}"),
+                           f"🌐 {await _ui_label(message.from_user.id, 'audio')}", callback_data=f"languages#{key}"),
                        InlineKeyboardButton(
-                           f"📺 {await _ui_label(query.from_user.id, 'season')}",  callback_data=f"seasons#{key}")
+                           f"📺 {await _ui_label(message.from_user.id, 'season')}",  callback_data=f"seasons#{key}")
                    ]
                    )
         btn.insert(0,
@@ -546,11 +546,11 @@ async def filter_qualities_cb_handler(client: Client, query: CallbackQuery):
         btn.insert(0,
                    [
                        InlineKeyboardButton(
-                           f"🎬 {await _ui_label(query.from_user.id, 'quality')}", callback_data=f"qualities#{key}"),
+                           f"🎬 {await _ui_label(message.from_user.id, 'quality')}", callback_data=f"qualities#{key}"),
                        InlineKeyboardButton(
-                           f"🌐 {await _ui_label(query.from_user.id, 'audio')}", callback_data=f"languages#{key}"),
+                           f"🌐 {await _ui_label(message.from_user.id, 'audio')}", callback_data=f"languages#{key}"),
                        InlineKeyboardButton(
-                           f"📺 {await _ui_label(query.from_user.id, 'season')}",  callback_data=f"seasons#{key}")
+                           f"📺 {await _ui_label(message.from_user.id, 'season')}",  callback_data=f"seasons#{key}")
                    ]
                    )
         btn.insert(0,
@@ -685,11 +685,11 @@ async def filter_languages_cb_handler(client: Client, query: CallbackQuery):
         btn.insert(0,
                    [
                        InlineKeyboardButton(
-                           f"🎬 {await _ui_label(query.from_user.id, 'quality')}", callback_data=f"qualities#{key}"),
+                           f"🎬 {await _ui_label(message.from_user.id, 'quality')}", callback_data=f"qualities#{key}"),
                        InlineKeyboardButton(
-                           f"🌐 {await _ui_label(query.from_user.id, 'audio')}", callback_data=f"languages#{key}"),
+                           f"🌐 {await _ui_label(message.from_user.id, 'audio')}", callback_data=f"languages#{key}"),
                        InlineKeyboardButton(
-                           f"📺 {await _ui_label(query.from_user.id, 'season')}",  callback_data=f"seasons#{key}")
+                           f"📺 {await _ui_label(message.from_user.id, 'season')}",  callback_data=f"seasons#{key}")
                    ]
                    )
         btn.insert(0,
@@ -703,11 +703,11 @@ async def filter_languages_cb_handler(client: Client, query: CallbackQuery):
         btn.insert(0,
                    [
                        InlineKeyboardButton(
-                           f"🎬 {await _ui_label(query.from_user.id, 'quality')}", callback_data=f"qualities#{key}"),
+                           f"🎬 {await _ui_label(message.from_user.id, 'quality')}", callback_data=f"qualities#{key}"),
                        InlineKeyboardButton(
-                           f"🌐 {await _ui_label(query.from_user.id, 'audio')}", callback_data=f"languages#{key}"),
+                           f"🌐 {await _ui_label(message.from_user.id, 'audio')}", callback_data=f"languages#{key}"),
                        InlineKeyboardButton(
-                           f"📺 {await _ui_label(query.from_user.id, 'season')}",  callback_data=f"seasons#{key}")
+                           f"📺 {await _ui_label(message.from_user.id, 'season')}",  callback_data=f"seasons#{key}")
                    ])
         btn.insert(0,
                    [
@@ -838,9 +838,9 @@ async def filter_seasons_cb_handler(client: Client, query: CallbackQuery):
     btn.insert(
         0,
         [
-            InlineKeyboardButton(f"🎬 {await _ui_label(query.from_user.id, 'quality')}", callback_data=f"qualities#{key}"),
-            InlineKeyboardButton(f"🌐 {await _ui_label(query.from_user.id, 'audio')}", callback_data=f"languages#{key}"),
-            InlineKeyboardButton(f"📺 {await _ui_label(query.from_user.id, 'season')}", callback_data=f"seasons#{key}"),
+            InlineKeyboardButton(f"🎬 {await _ui_label(message.from_user.id, 'quality')}", callback_data=f"qualities#{key}"),
+            InlineKeyboardButton(f"🌐 {await _ui_label(message.from_user.id, 'audio')}", callback_data=f"languages#{key}"),
+            InlineKeyboardButton(f"📺 {await _ui_label(message.from_user.id, 'season')}", callback_data=f"seasons#{key}"),
         ],
     )
     btn.insert(
@@ -1970,11 +1970,11 @@ async def auto_filter(client, msg, spoll=False):
             btn.insert(0,
                        [
                            InlineKeyboardButton(
-                               f"🎬 {await _ui_label(query.from_user.id, 'quality')}", callback_data=f"qualities#{key}"),
+                               f"🎬 {await _ui_label(message.from_user.id, 'quality')}", callback_data=f"qualities#{key}"),
                            InlineKeyboardButton(
-                               f"🌐 {await _ui_label(query.from_user.id, 'audio')}", callback_data=f"languages#{key}"),
+                               f"🌐 {await _ui_label(message.from_user.id, 'audio')}", callback_data=f"languages#{key}"),
                            InlineKeyboardButton(
-                               f"📺 {await _ui_label(query.from_user.id, 'season')}",  callback_data=f"seasons#{key}")
+                               f"📺 {await _ui_label(message.from_user.id, 'season')}",  callback_data=f"seasons#{key}")
                        ]
                        )
             btn.insert(0,
@@ -1988,11 +1988,11 @@ async def auto_filter(client, msg, spoll=False):
             btn.insert(0,
                        [
                            InlineKeyboardButton(
-                               f"🎬 {await _ui_label(query.from_user.id, 'quality')}", callback_data=f"qualities#{key}"),
+                               f"🎬 {await _ui_label(message.from_user.id, 'quality')}", callback_data=f"qualities#{key}"),
                            InlineKeyboardButton(
-                               f"🌐 {await _ui_label(query.from_user.id, 'audio')}", callback_data=f"languages#{key}"),
+                               f"🌐 {await _ui_label(message.from_user.id, 'audio')}", callback_data=f"languages#{key}"),
                            InlineKeyboardButton(
-                               f"📺 {await _ui_label(query.from_user.id, 'season')}",  callback_data=f"seasons#{key}")
+                               f"📺 {await _ui_label(message.from_user.id, 'season')}",  callback_data=f"seasons#{key}")
                        ]
                        )
             btn.insert(0,
