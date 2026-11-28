@@ -54,8 +54,11 @@ class Database:
         cursor = self.chat_history.find(query).sort("created_at", -1).limit(5000)
         return [doc["message_id"] async for doc in cursor]
 
-    async def clear_private_message_tracking(self, user_id: int):
-        await self.chat_history.delete_many({"user_id": int(user_id)})
+    async def clear_private_message_tracking(self, user_id: int, message_ids=None):
+        query = {"user_id": int(user_id)}
+        if message_ids is not None:
+            query["message_id"] = {"$in": [int(mid) for mid in message_ids]}
+        await self.chat_history.delete_many(query)
 
     async def add_join_req(self, user_id: int, channel_id: int): #update
         await self.req.update_one(
