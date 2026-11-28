@@ -1357,7 +1357,7 @@ async def refresh_all_movie_metadata(bot, message):
                     else "no artwork"
                 )
 
-                rating = first_value(imdb_details.get("rating"), movie_doc.get("rating"))
+                rating = imdb_details.get("rating") or "N/A"
                 year = first_value(imdb_details.get("year"), tmdb_details.get("year"), movie_doc.get("year"))
                 # Do not preserve stale filename-derived OTT labels.
                 # When TMDB responded successfully, use its India providers or N/A.
