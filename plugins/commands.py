@@ -17,7 +17,7 @@ from datetime import datetime, timedelta
 from database.refer import referdb
 from database.config_db import mdb
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message, ReplyKeyboardMarkup
-from pyrogram import Client, filters, enums
+from pyrogram import Client, filters, enums, StopPropagation
 from pyrogram.errors import FloodWait, ChatAdminRequired, UserNotParticipant
 from database.ia_filterdb import Media, Media2, get_file_details, unpack_new_file_id, get_bad_files
 from database.users_chats_db import db
@@ -65,6 +65,7 @@ async def clean_home_text_button(client, message):
     label = await _clean_home_label(message.from_user.id)
     if (message.text or "").strip() in (label, f"🧹 {label}"):
         await _clean_home_prompt(client, message.chat.id, message.from_user.id)
+        raise StopPropagation
 
 async def _clean_home_prompt(client, chat_id, user_id):
     code = await db.get_language(user_id) or "en"
