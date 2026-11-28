@@ -13,7 +13,7 @@ import string
 import pytz
 from .pmfilter import auto_filter 
 from Script import script
-from datetime import datetime
+from datetime import datetime, timedelta
 from database.refer import referdb
 from database.config_db import mdb
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message, ReplyKeyboardMarkup
@@ -96,7 +96,7 @@ async def _clean_home_prompt(client, chat_id, user_id):
     )
 
 async def _run_clean_home(client, chat_id, user_id, prompt_message_id=None):
-    message_ids = await db.get_private_message_ids(user_id)
+    message_ids = await db.get_private_message_ids(user_id, datetime.utcnow() - timedelta(hours=47))
     if prompt_message_id and prompt_message_id not in message_ids:
         message_ids.append(prompt_message_id)
     unique_ids = list(dict.fromkeys(message_ids))
@@ -1144,10 +1144,12 @@ async def topsearch_callback(client, callback_query):
             else:
                 truncated_messages.append(msg)
     keyboard = [truncated_messages[i:i+2] for i in range(0, len(truncated_messages), 2)]
+    keyboard.append([f"🧹 {await _clean_home_label(callback_query.from_user.id)}"])
     reply_markup = ReplyKeyboardMarkup(
         keyboard,
-        one_time_keyboard=True,
+        one_time_keyboard=False,
         resize_keyboard=True,
+        is_persistent=True,
         placeholder="Most searches of the day"
     )
     await callback_query.message.reply_text(
@@ -1179,10 +1181,12 @@ async def top(_, message):
             else:
                 truncated_messages.append(msg)
     keyboard = [truncated_messages[i:i+2] for i in range(0, len(truncated_messages), 2)]
+    keyboard.append([f"🧹 {await _clean_home_label(message.from_user.id)}"])
     reply_markup = ReplyKeyboardMarkup(
         keyboard,
-        one_time_keyboard=True,
+        one_time_keyboard=False,
         resize_keyboard=True,
+        is_persistent=True,
         placeholder="Most searches of the day"
     )
     await message.reply_text(
