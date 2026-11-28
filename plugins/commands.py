@@ -13,11 +13,11 @@ import string
 import pytz
 from .pmfilter import auto_filter 
 from Script import script
-from datetime import datetime, timedelta
+from datetime import datetime
 from database.refer import referdb
 from database.config_db import mdb
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message, ReplyKeyboardMarkup
-from pyrogram import Client, filters, enums, StopPropagation
+from pyrogram import Client, filters, enums
 from pyrogram.errors import FloodWait, ChatAdminRequired, UserNotParticipant
 from database.ia_filterdb import Media, Media2, get_file_details, unpack_new_file_id, get_bad_files
 from database.users_chats_db import db
@@ -32,126 +32,6 @@ logger = logging.getLogger(__name__)
 
 TIMEZONE = "Asia/Kolkata"
 BATCH_FILES = {}
-CLEAN_HOME_LABELS = {
-    "en": "Cʟᴇᴀɴ Hᴏᴍᴇ", "hi": "चैट साफ़ करें", "hl": "CLEAN HOME",
-    "ta": "அரட்டையை அழி", "te": "చాట్ క్లియర్ చేయండి", "kn": "ಚಾಟ್ ತೆರವುಗೊಳಿಸಿ",
-    "ml": "ചാറ്റ് മായ്ക്കുക", "bn": "চ্যাট পরিষ্কার করুন", "mr": "चॅट साफ करा",
-    "gu": "ચેટ સાફ કરો", "pa": "ਚੈਟ ਸਾਫ਼ ਕਰੋ", "ur": "چیٹ صاف کریں",
-    "as": "চেট পৰিষ্কাৰ কৰক", "ne": "च्याट सफा गर्नुहोस्"
-}
-
-async def _clean_home_label(user_id):
-    code = await db.get_language(user_id) or "en"
-    return CLEAN_HOME_LABELS.get(code, CLEAN_HOME_LABELS["en"])
-
-async def _clean_home_reply_keyboard(user_id):
-    # The persistent reply-keyboard button stays available while users navigate menus.
-    label = await _clean_home_label(user_id)
-    return ReplyKeyboardMarkup([[f"🧹 {label}"]], resize_keyboard=True, is_persistent=True)
-
-@Client.on_message(filters.private & (filters.incoming | filters.outgoing), group=-100)
-async def track_private_chat_history(client, message):
-    if not message.chat:
-        return
-    try:
-        await db.track_private_message(message.chat.id, message.id)
-    except Exception:
-        logger.exception("Could not track private chat message for Clean Home")
-
-@Client.on_message(filters.private & filters.text & ~filters.command(["start"]), group=-90)
-async def clean_home_text_button(client, message):
-    if not message.from_user:
-        return
-    label = await _clean_home_label(message.from_user.id)
-    if (message.text or "").strip() in (label, f"🧹 {label}"):
-        await _clean_home_prompt(client, message.chat.id, message.from_user.id)
-        raise StopPropagation
-
-async def _clean_home_prompt(client, chat_id, user_id):
-    code = await db.get_language(user_id) or "en"
-    prompts = {
-        "en": ("Delete recent chat messages and return to Home?", "✅ YES, CLEAN", "❌ CANCEL"),
-        "hi": ("हाल के चैट संदेश हटाकर होम पर जाएँ?", "✅ हाँ, साफ़ करें", "❌ रद्द करें"),
-        "hl": ("Recent chat messages delete karke Home par jana hai?", "✅ YES, CLEAN", "❌ CANCEL"),
-        "mr": ("अलीकडील चॅट संदेश हटवून होमवर जायचे?", "✅ हो, साफ करा", "❌ रद्द करा"),
-        "ta": ("சமீபத்திய செய்திகளை நீக்கி முகப்புக்குச் செல்லவா?", "✅ ஆம்", "❌ ரத்து"),
-        "te": ("ఇటీవలి సందేశాలను తొలగించి హోమ్‌కు వెళ్లాలా?", "✅ అవును", "❌ రద్దు"),
-        "kn": ("ಇತ್ತೀಚಿನ ಸಂದೇಶಗಳನ್ನು ಅಳಿಸಿ ಹೋಮ್‌ಗೆ ಹೋಗಬೇಕೇ?", "✅ ಹೌದು", "❌ ರದ್ದು"),
-        "ml": ("സമീപകാല സന്ദേശങ്ങൾ നീക്കി ഹോമിലേക്ക് പോകണോ?", "✅ അതെ", "❌ റദ്ദാക്കുക"),
-        "bn": ("সাম্প্রতিক বার্তা মুছে হোমে যাবেন?", "✅ হ্যাঁ", "❌ বাতিল"),
-        "gu": ("તાજેતરના સંદેશા કાઢીને હોમ પર જવું છે?", "✅ હા", "❌ રદ કરો"),
-        "pa": ("ਹਾਲੀਆ ਸੁਨੇਹੇ ਮਿਟਾ ਕੇ ਹੋਮ ਤੇ ਜਾਣਾ ਹੈ?", "✅ ਹਾਂ", "❌ ਰੱਦ"),
-        "ur": ("حالیہ پیغامات حذف کرکے ہوم پر جائیں؟", "✅ ہاں", "❌ منسوخ"),
-        "as": ("শেহতীয়া বাৰ্তাবোৰ মচি হোমলৈ যাবনে?", "✅ হয়", "❌ বাতিল"),
-        "ne": ("हालका सन्देश मेटाएर होममा जाने?", "✅ हुन्छ", "❌ रद्द"),
-    }
-    prompt, yes, no = prompts.get(code, prompts["en"])
-    return await client.send_message(
-        chat_id,
-        f"🧹 <b>{await _clean_home_label(user_id)}</b>\n\n{prompt}\n\n<i>Telegram may not allow deletion of older messages.</i>",
-        reply_markup=InlineKeyboardMarkup([[
-            InlineKeyboardButton(yes, callback_data=f"cleanhome:yes:{user_id}"),
-            InlineKeyboardButton(no, callback_data=f"cleanhome:no:{user_id}")
-        ]]),
-        parse_mode=enums.ParseMode.HTML
-    )
-
-async def _run_clean_home(client, chat_id, user_id, prompt_message_id=None):
-    message_ids = await db.get_private_message_ids(user_id, datetime.utcnow() - timedelta(hours=47))
-    if prompt_message_id and prompt_message_id not in message_ids:
-        message_ids.append(prompt_message_id)
-    unique_ids = list(dict.fromkeys(message_ids))
-    deleted = 0
-    failed = []
-    for offset in range(0, len(unique_ids), 100):
-        batch = unique_ids[offset:offset + 100]
-        try:
-            result = await client.delete_messages(chat_id, batch)
-            deleted += result if isinstance(result, int) else len(batch)
-        except Exception:
-            failed.extend(batch)
-    await db.clear_private_message_tracking(user_id, unique_ids)
-    for message_id in failed:
-        try:
-            await db.track_private_message(user_id, message_id)
-        except Exception:
-            pass
-    language = await db.get_language(user_id) or "en"
-    user = await client.get_users(user_id)
-    chat = await client.get_chat(chat_id)
-    home_message = type("HomeChatMessage", (), {"chat": chat})()
-    await _send_language_home(client, home_message, user, language)
-    status = {
-        "en": f"Clean Home finished. Deleted {deleted} messages; {len(failed)} could not be deleted.",
-        "hi": f"सफाई पूरी हुई। {deleted} संदेश हटे; {len(failed)} नहीं हट सके।",
-        "hl": f"Clean Home complete. {deleted} messages delete hue; {len(failed)} delete nahi ho sake.",
-        "mr": f"सफाई पूर्ण. {deleted} संदेश हटवले; {len(failed)} हटवता आले नाहीत."
-    }.get(language, f"Clean Home: {deleted} deleted, {len(failed)} could not be deleted.")
-    await client.send_message(chat_id, status, reply_markup=await _clean_home_reply_keyboard(user_id))
-
-@Client.on_callback_query(filters.regex(r"^cleanhome:confirm$"))
-async def clean_home_confirm(client, query):
-    await query.answer()
-    await _clean_home_prompt(client, query.message.chat.id, query.from_user.id)
-
-@Client.on_callback_query(filters.regex(r"^cleanhome:(yes|no):(\d+)$"))
-async def clean_home_action(client, query):
-    action, owner_id = query.matches[0].group(1), int(query.matches[0].group(2))
-    if query.from_user.id != owner_id:
-        return await query.answer("This Clean Home prompt is not for you.", show_alert=True)
-    if action == "no":
-        await query.answer("Cancelled")
-        try:
-            await query.message.delete()
-        except Exception:
-            pass
-        return
-    await query.answer("Cleaning chat...")
-    await _run_clean_home(client, query.message.chat.id, owner_id, query.message.id)
-
-
-
-
 LANGUAGES = {
     "en": ("🇬🇧 English", "🌐 CHOOSE YOUR LANGUAGE", "Select the language you want the bot to use.", "Aᴅᴅ Mᴇ Tᴏ Yᴏᴜʀ Gʀᴏᴜᴘ", "Cʜᴀɴɴᴇʟ", "Gʀᴏᴜᴘ", "Hᴇʟᴘ", "Aʙᴏᴜᴛ Mᴇ", "Tʀᴇɴᴅɪɴɢ", "Pʀᴇᴍɪᴜᴍ", "Lᴀɴɢᴜᴀɢᴇ", "ᴀᴅᴍɪɴ ᴘᴀɴᴇʟ", "ɢᴏᴏᴅ ᴍᴏʀɴɪɴɢ 🌞", "ɢᴏᴏᴅ ᴀғᴛᴇʀɴᴏᴏɴ 🌓", "ɢᴏᴏᴅ ᴇᴠᴇɴɪɴɢ 🌘", "ɢᴏᴏᴅ ɴɪɢʜᴛ 🌑"),
     "hi": ("🇮🇳 Hindi", "🌐 अपनी भाषा चुनें", "बॉट की भाषा चुनें। आप इसे कभी भी बदल सकते हैं।", "ग्रुप में जोड़ें", "चैनल", "ग्रुप", "मदद", "मेरे बारे में", "ट्रेंडिंग", "प्रीमियम", "भाषा", "एडमिन पैनल", "सुप्रभात 🌞", "शुभ दोपहर 🌓", "शुभ संध्या 🌘", "शुभ रात्रि 🌑"),
@@ -200,9 +80,7 @@ async def _send_language_home(client, message, user, language):
     current_time = datetime.now(pytz.timezone(TIMEZONE))
     hour = current_time.hour
     greeting = lang[12] if hour < 12 else lang[13] if hour < 17 else lang[14] if hour < 21 else lang[15]
-    clean_label = await _clean_home_label(user.id)
     buttons = [
-        [InlineKeyboardButton(f"🧹 {clean_label}", callback_data="cleanhome:confirm")],
         [InlineKeyboardButton(f"✧ {lang[3]} ✧", url=f"https://t.me/{temp.U_NAME}?startgroup=true")],
         [InlineKeyboardButton(f"✧ {lang[4]} ✧", callback_data="channel"), InlineKeyboardButton(f"✧ {lang[5]} ✧", callback_data="ɢʀᴏᴜᴘ")],
         [InlineKeyboardButton(f"✧ {lang[6]} ✧", callback_data="help"), InlineKeyboardButton(f"✧ {lang[7]} ✧", callback_data="about")],
@@ -214,11 +92,6 @@ async def _send_language_home(client, message, user, language):
         buttons.append([InlineKeyboardButton(f"👑 {lang[11]} 👑", callback_data="ap:home")])
     caption = script.START_TXT.format(user.mention, greeting, temp.U_NAME, temp.B_NAME)
     await client.send_photo(chat_id=message.chat.id, photo=random.choice(PICS), caption=caption, reply_markup=InlineKeyboardMarkup(buttons), parse_mode=enums.ParseMode.HTML)
-    await client.send_message(
-        chat_id=message.chat.id,
-        text=f"🧹 {clean_label}",
-        reply_markup=await _clean_home_reply_keyboard(user.id)
-    )
 
 
 @Client.on_message(filters.command("start") & filters.incoming)
@@ -1145,12 +1018,10 @@ async def topsearch_callback(client, callback_query):
             else:
                 truncated_messages.append(msg)
     keyboard = [truncated_messages[i:i+2] for i in range(0, len(truncated_messages), 2)]
-    keyboard.append([f"🧹 {await _clean_home_label(callback_query.from_user.id)}"])
     reply_markup = ReplyKeyboardMarkup(
         keyboard,
-        one_time_keyboard=False,
+        one_time_keyboard=True,
         resize_keyboard=True,
-        is_persistent=True,
         placeholder="Most searches of the day"
     )
     await callback_query.message.reply_text(
@@ -1182,12 +1053,10 @@ async def top(_, message):
             else:
                 truncated_messages.append(msg)
     keyboard = [truncated_messages[i:i+2] for i in range(0, len(truncated_messages), 2)]
-    keyboard.append([f"🧹 {await _clean_home_label(message.from_user.id)}"])
     reply_markup = ReplyKeyboardMarkup(
         keyboard,
-        one_time_keyboard=False,
+        one_time_keyboard=True,
         resize_keyboard=True,
-        is_persistent=True,
         placeholder="Most searches of the day"
     )
     await message.reply_text(
