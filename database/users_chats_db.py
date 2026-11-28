@@ -25,6 +25,7 @@ class Database:
         self.movie_updates = self.db.movie_updates
         self.connection = self.db.connections
         self.daily = self.db.daily_files
+        self.chat_history = self.db.private_chat_history
 
     async def add_name(self, filename):
         if await self.movie_updates.find_one({'_id': filename}):
@@ -38,6 +39,24 @@ class Database:
         return True
  
      
+    async def track_private_message(self, user_id: int, message_id: int):
+        """Persist private-chat message IDs so CLEAN HOME can remove recent history."""
+        await self.chat_history.update_one(
+            {"user_id": int(user_id), "message_id": int(message_id)},
+            {"$setOnInsert": {"created_at": datetime.datetime.utcnow()}},
+            upsert=True
+        )
+
+    async def get_private_message_ids(self, user_id: int, since=None):
+        query = {"user_id": int(user_id)}
+        if since is not None:
+            query["created_at"] = {"$gte": since}
+        cursor = self.chat_history.find(query).sort("created_at", -1).limit(5000)
+        return [doc["message_id"] async for doc in cursor]
+
+    async def clear_private_message_tracking(self, user_id: int):
+        await self.chat_history.delete_many({"user_id": int(user_id)})
+
     async def add_join_req(self, user_id: int, channel_id: int): #update
         await self.req.update_one(
             {'user_id': user_id},
