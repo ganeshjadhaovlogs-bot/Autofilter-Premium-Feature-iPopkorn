@@ -32,6 +32,40 @@ logger = logging.getLogger(__name__)
 
 TIMEZONE = "Asia/Kolkata"
 BATCH_FILES = {}
+CLEAN_HOME_LABELS = {
+    "en": "Cʟᴇᴀɴ Hᴏᴍᴇ", "hi": "चैट साफ़ करें", "hl": "CLEAN HOME",
+    "ta": "அரட்டையை அழி", "te": "చాట్ క్లియర్ చేయండి", "kn": "ಚಾಟ್ ತೆರವುಗೊಳಿಸಿ",
+    "ml": "ചാറ്റ് മായ്ക്കുക", "bn": "চ্যাট পরিষ্কার করুন", "mr": "चॅट साफ करा",
+    "gu": "ચેટ સાફ કરો", "pa": "ਚੈਟ ਸਾਫ਼ ਕਰੋ", "ur": "چیٹ صاف کریں",
+    "as": "চেট পৰিষ্কাৰ কৰক", "ne": "च्याट सफा गर्नुहोस्"
+}
+
+async def _clean_home_label(user_id):
+    code = await db.get_language(user_id) or "en"
+    return CLEAN_HOME_LABELS.get(code, CLEAN_HOME_LABELS["en"])
+
+def _clean_home_reply_keyboard(user_id):
+    # The persistent reply-keyboard button stays available while users navigate menus.
+    label = CLEAN_HOME_LABELS.get("en", "Cʟᴇᴀɴ Hᴏᴍᴇ")
+    return ReplyKeyboardMarkup([[label]], resize_keyboard=True, is_persistent=True)
+
+@Client.on_message(filters.private & (filters.incoming | filters.outgoing), group=-100)
+async def track_private_chat_history(client, message):
+    if not message.from_user or not message.chat:
+        return
+    try:
+        await db.track_private_message(message.from_user.id if message.outgoing else message.chat.id, message.id)
+    except Exception:
+        logger.exception("Could not track private chat message for Clean Home")
+
+@Client.on_message(filters.private & filters.text & ~filters.command(["start"]), group=-90)
+async def clean_home_text_button(client, message):
+    if not message.from_user:
+        return
+    label = await _clean_home_label(message.from_user.id)
+    if (message.text or "").strip() == label:
+        await _run_clean_home(client, message, message.from_user.id)
+
 
 
 LANGUAGES = {
@@ -82,7 +116,9 @@ async def _send_language_home(client, message, user, language):
     current_time = datetime.now(pytz.timezone(TIMEZONE))
     hour = current_time.hour
     greeting = lang[12] if hour < 12 else lang[13] if hour < 17 else lang[14] if hour < 21 else lang[15]
+    clean_label = await _clean_home_label(user.id)
     buttons = [
+        [InlineKeyboardButton(f"🧹 {clean_label}", callback_data="cleanhome:confirm")],
         [InlineKeyboardButton(f"✧ {lang[3]} ✧", url=f"https://t.me/{temp.U_NAME}?startgroup=true")],
         [InlineKeyboardButton(f"✧ {lang[4]} ✧", callback_data="channel"), InlineKeyboardButton(f"✧ {lang[5]} ✧", callback_data="ɢʀᴏᴜᴘ")],
         [InlineKeyboardButton(f"✧ {lang[6]} ✧", callback_data="help"), InlineKeyboardButton(f"✧ {lang[7]} ✧", callback_data="about")],
@@ -94,6 +130,11 @@ async def _send_language_home(client, message, user, language):
         buttons.append([InlineKeyboardButton(f"👑 {lang[11]} 👑", callback_data="ap:home")])
     caption = script.START_TXT.format(user.mention, greeting, temp.U_NAME, temp.B_NAME)
     await client.send_photo(chat_id=message.chat.id, photo=random.choice(PICS), caption=caption, reply_markup=InlineKeyboardMarkup(buttons), parse_mode=enums.ParseMode.HTML)
+    await client.send_message(
+        chat_id=message.chat.id,
+        text=f"🧹 {clean_label}",
+        reply_markup=_clean_home_reply_keyboard(user.id)
+    )
 
 
 @Client.on_message(filters.command("start") & filters.incoming)
