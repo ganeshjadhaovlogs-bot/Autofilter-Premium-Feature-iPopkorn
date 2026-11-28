@@ -51,7 +51,7 @@ async def _clean_home_reply_keyboard(user_id):
 
 @Client.on_message(filters.private & (filters.incoming | filters.outgoing), group=-100)
 async def track_private_chat_history(client, message):
-    if not message.from_user or not message.chat:
+    if not message.chat:
         return
     try:
         await db.track_private_message(message.chat.id, message.id)
