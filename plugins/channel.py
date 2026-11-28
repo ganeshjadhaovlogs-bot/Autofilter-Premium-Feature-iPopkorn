@@ -379,8 +379,9 @@ async def media_handler(bot, message):
         if not success and save_status not in (0,):
             return
 
-        target_base_name = extract_media_info(filename, caption)["base_name"]
-        await scan_matching_movie_uploads(bot, target_base_name)
+        # Publish/update from the triggering upload first. The post sender
+        # schedules a matching-database audit exactly 12 seconds after posting.
+        await process_and_send_update(bot, filename, caption, media.duration)
     except Exception:
         logger.exception("Error processing/scanning matching movie uploads")
 
@@ -852,8 +853,14 @@ async def update_movie_message(bot, base_name):
 
 
 async def verify_movie_post_after_send(bot, base_name):
-    """Second-pass audit for fields missed during the initial announcement."""
+    """After 12 seconds, rescan only this title in MongoDB and edit its post."""
     await asyncio.sleep(12)
+    try:
+        # Scan the primary/secondary file databases, never Telegram channel history.
+        await scan_matching_movie_uploads(bot, base_name)
+    except Exception:
+        logger.exception("12-second matching MongoDB rescan failed for '%s'.", base_name)
+
     changed = False
     try:
         async with locks[base_name]:
