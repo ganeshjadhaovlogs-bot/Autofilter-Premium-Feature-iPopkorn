@@ -44,17 +44,17 @@ async def _clean_home_label(user_id):
     code = await db.get_language(user_id) or "en"
     return CLEAN_HOME_LABELS.get(code, CLEAN_HOME_LABELS["en"])
 
-def _clean_home_reply_keyboard(user_id):
+async def _clean_home_reply_keyboard(user_id):
     # The persistent reply-keyboard button stays available while users navigate menus.
-    label = CLEAN_HOME_LABELS.get("en", "Cʟᴇᴀɴ Hᴏᴍᴇ")
-    return ReplyKeyboardMarkup([[label]], resize_keyboard=True, is_persistent=True)
+    label = await _clean_home_label(user_id)
+    return ReplyKeyboardMarkup([[f"🧹 {label}"]], resize_keyboard=True, is_persistent=True)
 
 @Client.on_message(filters.private & (filters.incoming | filters.outgoing), group=-100)
 async def track_private_chat_history(client, message):
     if not message.from_user or not message.chat:
         return
     try:
-        await db.track_private_message(message.from_user.id if message.outgoing else message.chat.id, message.id)
+        await db.track_private_message(message.chat.id, message.id)
     except Exception:
         logger.exception("Could not track private chat message for Clean Home")
 
@@ -87,7 +87,7 @@ async def _clean_home_prompt(client, chat_id, user_id):
     prompt, yes, no = prompts.get(code, prompts["en"])
     return await client.send_message(
         chat_id,
-        f"🧹 <b>{await _clean_home_label(user_id)}</b>\\n\\n{prompt}\\n\\n<i>Telegram may not allow deletion of older messages.</i>",
+        f"🧹 <b>{await _clean_home_label(user_id)}</b>\n\n{prompt}\n\n<i>Telegram may not allow deletion of older messages.</i>",
         reply_markup=InlineKeyboardMarkup([[
             InlineKeyboardButton(yes, callback_data=f"cleanhome:yes:{user_id}"),
             InlineKeyboardButton(no, callback_data=f"cleanhome:no:{user_id}")
@@ -133,7 +133,7 @@ async def clean_home_confirm(client, query):
     await query.answer()
     await _clean_home_prompt(client, query.message.chat.id, query.from_user.id)
 
-@Client.on_callback_query(filters.regex(r"^cleanhome:(yes|no):(\\d+)$"))
+@Client.on_callback_query(filters.regex(r"^cleanhome:(yes|no):(\d+)$"))
 async def clean_home_action(client, query):
     action, owner_id = query.matches[0].group(1), int(query.matches[0].group(2))
     if query.from_user.id != owner_id:
@@ -216,7 +216,7 @@ async def _send_language_home(client, message, user, language):
     await client.send_message(
         chat_id=message.chat.id,
         text=f"🧹 {clean_label}",
-        reply_markup=_clean_home_reply_keyboard(user.id)
+        reply_markup=await _clean_home_reply_keyboard(user.id)
     )
 
 
