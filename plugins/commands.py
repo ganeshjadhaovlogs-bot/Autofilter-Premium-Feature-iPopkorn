@@ -109,7 +109,7 @@ async def _run_clean_home(client, chat_id, user_id, prompt_message_id=None):
             deleted += result if isinstance(result, int) else len(batch)
         except Exception:
             failed.extend(batch)
-    await db.clear_private_message_tracking(user_id)
+    await db.clear_private_message_tracking(user_id, unique_ids)
     for message_id in failed:
         try:
             await db.track_private_message(user_id, message_id)
