@@ -2005,30 +2005,30 @@ async def auto_filter(client, msg, spoll=False):
             req = message.from_user.id if message.from_user else 0
             if ULTRA_FAST_MODE:
                 btn.append(
-                    [InlineKeyboardButton(f"📄 {await _ui_label(query.from_user.id, 'page')}", callback_data="pages"), InlineKeyboardButton(
-                        text=f"1 / {max(math.ceil(int(total_results)/10), 1)}", callback_data="pages"), InlineKeyboardButton(text=f"{await _ui_label(query.from_user.id, 'next')} ➡️", callback_data=f"next_{req}_{key}_{offset}")]
+                    [InlineKeyboardButton(f"📄 {await _ui_label(message.from_user.id, 'page')}", callback_data="pages"), InlineKeyboardButton(
+                        text=f"1 / {max(math.ceil(int(total_results)/10), 1)}", callback_data="pages"), InlineKeyboardButton(text=f"{await _ui_label(message.from_user.id, 'next')} ➡️", callback_data=f"next_{req}_{key}_{offset}")]
                 )
             else:
                 try:
                     if settings['max_btn']:
                         btn.append(
-                            [InlineKeyboardButton(f"📄 {await _ui_label(query.from_user.id, 'page')}", callback_data="pages"), InlineKeyboardButton(
-                                text=f"📑 1 / {math.ceil(int(total_results)/10)}", callback_data="pages"), InlineKeyboardButton(text=f"{await _ui_label(query.from_user.id, 'next')} ➡️", callback_data=f"next_{req}_{key}_{offset}")]
+                            [InlineKeyboardButton(f"📄 {await _ui_label(message.from_user.id, 'page')}", callback_data="pages"), InlineKeyboardButton(
+                                text=f"📑 1 / {math.ceil(int(total_results)/10)}", callback_data="pages"), InlineKeyboardButton(text=f"{await _ui_label(message.from_user.id, 'next')} ➡️", callback_data=f"next_{req}_{key}_{offset}")]
                         )
                     else:
                         btn.append(
-                            [InlineKeyboardButton(f"📄 {await _ui_label(query.from_user.id, 'page')}", callback_data="pages"), InlineKeyboardButton(
-                                text=f"📑 1 / {math.ceil(int(total_results)/int(MAX_B_TN))}", callback_data="pages"), InlineKeyboardButton(text=f"{await _ui_label(query.from_user.id, 'next')} ➡️", callback_data=f"next_{req}_{key}_{offset}")]
+                            [InlineKeyboardButton(f"📄 {await _ui_label(message.from_user.id, 'page')}", callback_data="pages"), InlineKeyboardButton(
+                                text=f"📑 1 / {math.ceil(int(total_results)/int(MAX_B_TN))}", callback_data="pages"), InlineKeyboardButton(text=f"{await _ui_label(message.from_user.id, 'next')} ➡️", callback_data=f"next_{req}_{key}_{offset}")]
                         )
                 except KeyError:
                     await save_group_settings(message.chat.id, 'max_btn', True)
                     btn.append(
-                        [InlineKeyboardButton(f"📄 {await _ui_label(query.from_user.id, 'page')}", callback_data="pages"), InlineKeyboardButton(
-                            text=f"📑 1 / {math.ceil(int(total_results)/10)}", callback_data="pages"), InlineKeyboardButton(text=f"{await _ui_label(query.from_user.id, 'next')} ➡️", callback_data=f"next_{req}_{key}_{offset}")]
+                        [InlineKeyboardButton(f"📄 {await _ui_label(message.from_user.id, 'page')}", callback_data="pages"), InlineKeyboardButton(
+                            text=f"📑 1 / {math.ceil(int(total_results)/10)}", callback_data="pages"), InlineKeyboardButton(text=f"{await _ui_label(message.from_user.id, 'next')} ➡️", callback_data=f"next_{req}_{key}_{offset}")]
                     )
         else:
             btn.append([InlineKeyboardButton(
-                text=f"↭ {await _ui_label(query.from_user.id, 'next')} ↭", callback_data="pages")])
+                text=f"↭ {await _ui_label(message.from_user.id, 'next')} ↭", callback_data="pages")])
 
         if settings.get('imdb'):
             imdb = await get_posterx(search, file=(files[0]).file_name) if TMDB_ON_SEARCH else await get_poster(search, file=(files[0]).file_name)
