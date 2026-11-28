@@ -472,7 +472,7 @@ async def _process_with_lock(bot, filename, caption, media_info, base_name, proc
             "backup_poster_url": backup_poster_url,
             "is_landscape": True,
             "genres": genres,
-            "rating": details.get("rating") or "N/A",
+            "rating": imdb_details.get("rating") or "N/A",
             "runtime": format_uploaded_duration(duration_seconds) or "N/A",
             "imdb_url": imdb_details.get("url") or (
                 f"https://www.imdb.com/title/{imdb_details.get('imdb_id')}"
@@ -579,7 +579,7 @@ async def _process_with_lock(bot, filename, caption, media_info, base_name, proc
                 updates["title"] = title_candidate
             for field in ("genres", "rating", "year"):
                 current = movie_doc.get(field)
-                candidate = imdb_details.get(field) or tmdb_details.get(field)
+                candidate = imdb_details.get(field) if field == "rating" else (imdb_details.get(field) or tmdb_details.get(field))
                 if candidate and current in (None, "", "N/A"):
                     if field == "genres" and not isinstance(candidate, str):
                         candidate = ", ".join(str(item) for item in candidate)
@@ -1357,7 +1357,7 @@ async def refresh_all_movie_metadata(bot, message):
                     else "no artwork"
                 )
 
-                rating = first_value(imdb_details.get("rating"), tmdb_details.get("rating"), movie_doc.get("rating"))
+                rating = first_value(imdb_details.get("rating"), movie_doc.get("rating"))
                 year = first_value(imdb_details.get("year"), tmdb_details.get("year"), movie_doc.get("year"))
                 # Do not preserve stale filename-derived OTT labels.
                 # When TMDB responded successfully, use its India providers or N/A.
