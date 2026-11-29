@@ -208,6 +208,9 @@ BAD_WORDS = {
     "villa",
     "tg",
     "original"
+    "HDHub"
+    "cinema"
+
     
 } # Set of bad words to filter out
    
