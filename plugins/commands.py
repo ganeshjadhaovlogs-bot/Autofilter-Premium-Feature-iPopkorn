@@ -139,8 +139,9 @@ async def start(client, message):
     if EMOJI_MODE:
         try:
             await message.react(emoji=random.choice(REACTIONS), big=True)
-        except Exception:
-            await message.react(emoji="⚡️", big=True)
+        except Exception as reaction_error:
+            # Reactions are optional; never let an unsupported reaction block /start.
+            logger.debug("Start reaction unavailable: %s", reaction_error)
     m = message
     just_verified = False
     # Send All is premium-protected (also blocks hand-made deep links)
@@ -261,7 +262,11 @@ async def start(client, message):
         return 
     if not await db.is_user_exist(message.from_user.id):
         await db.add_user(message.from_user.id, message.from_user.first_name)
-        await client.send_message(LOG_CHANNEL, script.LOG_TEXT_P.format(message.from_user.id, message.from_user.mention))
+        # New-user logging is best-effort and must not block the user's /start reply.
+        try:
+            await client.send_message(LOG_CHANNEL, script.LOG_TEXT_P.format(message.from_user.id, message.from_user.mention))
+        except Exception as log_error:
+            logger.warning("Could not log new user to LOG_CHANNEL (%s): %s", LOG_CHANNEL, log_error)
     if len(message.command) == 1:
         language = await db.get_language(message.from_user.id)
         if not language:
