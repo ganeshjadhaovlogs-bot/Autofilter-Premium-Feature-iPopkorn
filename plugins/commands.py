@@ -32,38 +32,43 @@ logger = logging.getLogger(__name__)
 
 
 def _filmschor_filename(file_name):
-    """Return a clean filename with FilmsChor immediately before its extension."""
+    """Return a clean filename with one FilmsChor suffix before its extension."""
     name = clean_filename(str(file_name or "")).strip()
-    # Telegram file names sometimes arrive without the dot before the extension.
-    match = re.search(r"(?i)\\s*\\.?((?:mkv|mp4|avi|mov|webm|m4v|mpeg|mpg|wmv|flv))$", name)
+    # Telegram filenames may arrive as "name mkv" instead of "name.mkv".
+    match = re.search(r"(?i)\s*\.?(mkv|mp4|avi|mov|webm|m4v|mpeg|mpg|wmv|flv)$", name)
     if match:
         extension = match.group(1).lower()
         stem = name[:match.start()].rstrip(" ._-")
     else:
         stem, extension = os.path.splitext(name)
-        extension = extension.lstrip(".")
-    stem = re.sub(r"(?i)(?:\\s+FilmsChor)+$", "", stem).rstrip()
+        extension = extension.lstrip(".").lower()
+
+    # Remove source-site branding and any previous misplaced/repeated suffix.
+    stem = re.sub(r"(?i)\bHDHub\b", "", stem)
+    stem = re.sub(r"(?i)(?:\s+FilmsChor)+$", "", stem).strip(" ._-")
     if not extension:
         return f"{stem} FilmsChor"
     return f"{stem} FilmsChor.{extension}"
 
 
 def _filmschor_caption(caption, original_file_name):
-    """Put one branded filename in the caption without duplicate suffixes."""
+    """Normalize the filename portion of a delivered caption to one suffix."""
     branded_name = _filmschor_filename(original_file_name)
     if not caption:
         return branded_name
+
     original_name = clean_filename(str(original_file_name or "")).strip()
     if original_name:
-        # Replace the source filename and any old misplaced FilmsChor suffix.
-        pattern = re.escape(original_name) + r"(?:\\s+FilmsChor)*"
+        # Replace the original filename plus any appended duplicate FilmsChor tags.
+        pattern = re.escape(original_name) + r"(?:\s+FilmsChor)*"
         updated, count = re.subn(pattern, branded_name, caption, count=1, flags=re.IGNORECASE)
         if count:
             return updated
-    # Remove duplicate standalone brand tokens before adding the canonical name.
-    if branded_name in caption:
+
+    # If the caption already contains the canonical name, do not append it again.
+    if branded_name.casefold() in caption.casefold():
         return caption
-    return f"{caption}\\n\\n{branded_name}"
+    return f"{caption}\n\n{branded_name}"
 
 TIMEZONE = "Asia/Kolkata"
 BATCH_FILES = {}
