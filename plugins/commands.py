@@ -32,22 +32,35 @@ logger = logging.getLogger(__name__)
 
 
 def _filmschor_filename(file_name):
-    """Add FilmsChor to the displayed filename before its extension."""
-    name = clean_filename(str(file_name or ""))
-    stem, extension = os.path.splitext(name)
-    if re.search(r"\bFilmsChor\b", stem, re.IGNORECASE):
-        return name
-    return f"{stem.rstrip()} FilmsChor{extension}"
+    """Return a clean filename with FilmsChor immediately before its extension."""
+    name = clean_filename(str(file_name or "")).strip()
+    # Telegram file names sometimes arrive without the dot before the extension.
+    match = re.search(r"(?i)\\s*\\.?((?:mkv|mp4|avi|mov|webm|m4v|mpeg|mpg|wmv|flv))$", name)
+    if match:
+        extension = match.group(1).lower()
+        stem = name[:match.start()].rstrip(" ._-")
+    else:
+        stem, extension = os.path.splitext(name)
+        extension = extension.lstrip(".")
+    stem = re.sub(r"(?i)(?:\\s+FilmsChor)+$", "", stem).rstrip()
+    if not extension:
+        return f"{stem} FilmsChor"
+    return f"{stem} FilmsChor.{extension}"
 
 
 def _filmschor_caption(caption, original_file_name):
-    """Ensure the delivered file caption contains the branded filename."""
+    """Put one branded filename in the caption without duplicate suffixes."""
     branded_name = _filmschor_filename(original_file_name)
     if not caption:
         return branded_name
-    original_name = clean_filename(str(original_file_name or ""))
-    if original_name and original_name in caption:
-        return caption.replace(original_name, branded_name)
+    original_name = clean_filename(str(original_file_name or "")).strip()
+    if original_name:
+        # Replace the source filename and any old misplaced FilmsChor suffix.
+        pattern = re.escape(original_name) + r"(?:\\s+FilmsChor)*"
+        updated, count = re.subn(pattern, branded_name, caption, count=1, flags=re.IGNORECASE)
+        if count:
+            return updated
+    # Remove duplicate standalone brand tokens before adding the canonical name.
     if branded_name in caption:
         return caption
     return f"{caption}\\n\\n{branded_name}"
