@@ -30,6 +30,28 @@ import time
 logging.basicConfig(level=logging.ERROR)
 logger = logging.getLogger(__name__)
 
+
+def _filmschor_filename(file_name):
+    """Add FilmsChor to the displayed filename before its extension."""
+    name = clean_filename(str(file_name or ""))
+    stem, extension = os.path.splitext(name)
+    if re.search(r"\\bFilmsChor\\b", stem, re.IGNORECASE):
+        return name
+    return f"{stem.rstrip()} FilmsChor{extension}"
+
+
+def _filmschor_caption(caption, original_file_name):
+    """Ensure the delivered file caption contains the branded filename."""
+    branded_name = _filmschor_filename(original_file_name)
+    if not caption:
+        return branded_name
+    original_name = clean_filename(str(original_file_name or ""))
+    if original_name and original_name in caption:
+        return caption.replace(original_name, branded_name)
+    if branded_name in caption:
+        return caption
+    return f"{caption}\\n\\n{branded_name}"
+
 TIMEZONE = "Asia/Kolkata"
 BATCH_FILES = {}
 LANGUAGES = {
@@ -440,7 +462,7 @@ async def start(client, message):
                 file_id = file.file_id
                 files_ = await get_file_details(file_id)
                 files1 = files_[0]
-                title = clean_filename(files1.file_name)
+                title = _filmschor_filename(files1.file_name)
                 size = get_size(files1.file_size)
                 f_caption = files1.caption
                 settings = await get_settings(int(grp_id))
@@ -452,7 +474,9 @@ async def start(client, message):
                         logger.exception(e)
                         f_caption = f_caption
                 if f_caption is None:
-                    f_caption = f"{clean_filename(files1.file_name)}"
+                    f_caption = _filmschor_filename(files1.file_name)
+                else:
+                    f_caption = _filmschor_caption(f_caption, files1.file_name)
                 
                 if STREAM_MODE and not PREMIUM_STREAM_MODE:
                     
@@ -526,7 +550,7 @@ async def start(client, message):
 
             filetype = msg.media
             file = getattr(msg, filetype.value)
-            title = clean_filename(file.file_name)
+            title = _filmschor_filename(file.file_name)
             size=get_size(file.file_size)
             f_caption = f"<code>{title}</code>"
             settings = await get_settings(int(grp_id))
@@ -553,7 +577,7 @@ async def start(client, message):
         return await message.reply('ɴᴏ ꜱᴜᴄʜ ꜰɪʟᴇ ᴇxɪꜱᴛꜱ !')
     
     files = files_[0]
-    title = clean_filename(files.file_name)
+    title = _filmschor_filename(files.file_name)
     size = get_size(files.file_size)
     f_caption = files.caption
     settings = await get_settings(int(grp_id))            
@@ -566,7 +590,9 @@ async def start(client, message):
             f_caption = f_caption
 
     if f_caption is None:
-        f_caption = clean_filename(files.file_name)
+        f_caption = _filmschor_filename(files.file_name)
+    else:
+        f_caption = _filmschor_caption(f_caption, files.file_name)
     
     if STREAM_MODE and not PREMIUM_STREAM_MODE:
         btn = [
