@@ -35,7 +35,7 @@ def _filmschor_filename(file_name):
     """Add FilmsChor to the displayed filename before its extension."""
     name = clean_filename(str(file_name or ""))
     stem, extension = os.path.splitext(name)
-    if re.search(r"\\bFilmsChor\\b", stem, re.IGNORECASE):
+    if re.search(r"\bFilmsChor\b", stem, re.IGNORECASE):
         return name
     return f"{stem.rstrip()} FilmsChor{extension}"
 
@@ -560,6 +560,7 @@ async def start(client, message):
                     f_caption=ROAROIC_CAPTION.format(file_name= '' if title is None else title, file_size='' if size is None else size, file_caption='')
                 except:
                     return
+            f_caption = _filmschor_caption(f_caption, file.file_name)
             await msg.edit_caption(
                 f_caption,
                 reply_markup=InlineKeyboardMarkup(btn)
