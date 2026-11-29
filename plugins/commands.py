@@ -121,7 +121,7 @@ async def _send_language_home(client, message, user, language):
     hour = current_time.hour
     greeting = lang[12] if hour < 12 else lang[13] if hour < 17 else lang[14] if hour < 21 else lang[15]
     buttons = [
-        [InlineKeyboardButton(f"✧ {lang[3]} ✧", url=f"https://t.me/{temp.U_NAME}?startgroup=true", style="danger")],
+        [InlineKeyboardButton(f"✧ {lang[3]} ✧", url=f"https://t.me/{temp.U_NAME}?startgroup=true")],
         [InlineKeyboardButton(f"✧ {lang[4]} ✧", callback_data="channel"), InlineKeyboardButton(f"✧ {lang[5]} ✧", callback_data="ɢʀᴏᴜᴘ")],
         [InlineKeyboardButton(f"✧ {lang[6]} ✧", callback_data="help"), InlineKeyboardButton(f"✧ {lang[7]} ✧", callback_data="about")],
         [InlineKeyboardButton(f"✧ {lang[8]} ✧", callback_data="topsearch"), InlineKeyboardButton(f"✧ {lang[9]} ✧", callback_data="premium_info")],
