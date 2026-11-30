@@ -1573,8 +1573,8 @@ async def cb_handler(client: Client, query: CallbackQuery):
         language = await db.get_language(query.from_user.id)
         try:
             from plugins.commands import _send_language_home
-            await client.delete_messages(query.message.chat.id, query.message.id)
-            await _send_language_home(client, query.message, query.from_user, language or "en")
+            # Restore Home on the same menu message; normal Back must not delete/recreate it.
+            await _send_language_home(client, query.message, query.from_user, language or "en", edit_existing=True)
         except Exception:
             logger.exception("Could not render localized home menu")
         await query.answer()
