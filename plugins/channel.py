@@ -1192,9 +1192,11 @@ def generate_movie_message(movie_doc, base_name):
     # Channel quality is limited to common resolutions and approved source tags.
     resolution_order = ("480p", "720p", "1080p", "2160p")
     resolution_labels = [item for item in resolution_order if item in all_qualities]
-    source_order = ("WEB-DL", "HDT", "HEVC", "ORG", "HDRIP")
+    source_order = ("WEB-DL", "HDT", "HEVC", "ORG", "HDRIP", "HDTC", "V2")
     source_labels = [item for item in source_order if item in all_qualities]
-    quality_str = ", ".join(resolution_labels + source_labels) if (resolution_labels or source_labels) else "N/A"
+    # Keep the announcement compact: show no more than four quality labels.
+    display_qualities = (resolution_labels + source_labels)[:4]
+    quality_str = ", ".join(display_qualities) if display_qualities else "N/A"
     language_str = ", ".join(sorted(all_languages)) if all_languages else "N/A"
     # Only show up to two distinct, verified India providers. Never reuse
     # stale or filename-derived OTT labels when verified data is unavailable.
