@@ -30,7 +30,7 @@ IGNORE_WORDS = {
     "action", "adventure", "animation", "biography", "comedy", "crime", 
     "documentary", "drama", "family", "fantasy", "film-noir", "history", 
     "horror", "music", "musical", "mystery", "romance", "sci-fi", "sport", 
-    "thriller", "war", "western", "hdcam", "hdtc", "camrip", "ts", "tc", 
+    "thriller", "war", "western", "hdcam", "hdtc", "v2", "camrip", "ts", "tc", 
     "telesync", "dvdscr", "dvdrip", "predvd", "webrip", "web-dl", "tvrip", 
     "hdtv", "web dl", "webdl", "bluray", "brrip", "bdrip", "360p", "480p", 
     "720p", "1080p", "2160p", "4k", "1440p", "540p", "240p", "140p", "hevc", 
@@ -79,7 +79,7 @@ STANDARD_GENRES = {
 CLEAN_PATTERN = re.compile(r'@[^ \n\r\t\.,:;!?()\[\]{}<>\\/"\'=_%]+|\bwww\.[^\s\]\)]+|\([\@^]+\)|\[[\@^]+\]')
 NORMALIZE_PATTERN = re.compile(r"[._]+|[()\[\]{}:;'–!,.?_]")
 QUALITY_PATTERN = re.compile(
-    r"(?<![A-Za-z0-9])(?:ORG|HDCAM|HDTC|CAMRIP|TELESYNC|TS|TC|DVDSCR|DVDRIP|PREDVD|"
+    r"(?<![A-Za-z0-9])(?:ORG|HDCAM|HDTC|V2|CAMRIP|TELESYNC|TS|TC|DVDSCR|DVDRIP|PREDVD|"
     r"WEBRIP|WEB[- ]?DL|WEBDL|TVRIP|HDTV|BLURAY|BRRIP|BDRIP|HDRIP|REMUX|"
     r"360P|480P|540P|720P|1080P|1440P|2160P|240P|140P|4K|8K|"
     r"HEVC|H\s*\.\s*265|H265|X265|H\s*\.\s*264|H264|X264|AV1|"
