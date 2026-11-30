@@ -16,7 +16,7 @@ from Script import script
 from datetime import datetime
 from database.refer import referdb
 from database.config_db import mdb
-from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message, ReplyKeyboardMarkup
+from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, InputMediaPhoto, Message, ReplyKeyboardMarkup
 from pyrogram import Client, filters, enums
 from pyrogram.errors import FloodWait, ChatAdminRequired, UserNotParticipant
 from database.ia_filterdb import Media, Media2, get_file_details, unpack_new_file_id, get_bad_files
@@ -115,7 +115,7 @@ async def _home_refer_label(user_id):
         return LANGUAGES["en"][9]
 
 
-async def _send_language_home(client, message, user, language):
+async def _send_language_home(client, message, user, language, edit_existing=False):
     lang = LANGUAGES.get(language, LANGUAGES["en"])
     current_time = datetime.now(pytz.timezone(TIMEZONE))
     hour = current_time.hour
@@ -131,7 +131,16 @@ async def _send_language_home(client, message, user, language):
     if user.id in ADMINS:
         buttons.append([InlineKeyboardButton(f"👑 {lang[11]} 👑", callback_data="ap:home")])
     caption = script.START_TXT.format(user.mention, greeting, temp.U_NAME, temp.B_NAME)
-    await client.send_photo(chat_id=message.chat.id, photo=random.choice(PICS), caption=caption, reply_markup=InlineKeyboardMarkup(buttons), parse_mode=enums.ParseMode.HTML)
+    markup = InlineKeyboardMarkup(buttons)
+    if edit_existing:
+        await client.edit_message_media(
+            chat_id=message.chat.id,
+            message_id=message.id,
+            media=InputMediaPhoto(media=random.choice(PICS), caption=caption, parse_mode=enums.ParseMode.HTML),
+            reply_markup=markup
+        )
+    else:
+        await client.send_photo(chat_id=message.chat.id, photo=random.choice(PICS), caption=caption, reply_markup=markup, parse_mode=enums.ParseMode.HTML)
 
 
 @Client.on_message(filters.command("start") & filters.incoming)
